@@ -1,0 +1,23 @@
+﻿<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Case Review</title>
+<style>body{font:15px system-ui;background:#eef3f7;color:#172c40;margin:24px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:24px}section{background:white;padding:18px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #1231}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace}button,select{padding:10px;border-radius:8px;border:1px solid #9ab}button{background:#075c69;color:white}#status{color:#075c69}h2{font-size:17px}</style>
+<header><div><h1>Case Review</h1><p>Bằng chứng → kết luận → người duyệt</p></div><strong id="case">Chờ host</strong></header>
+<section><h2>Đánh giá và tiền hoàn</h2><pre id="assessment"></pre><pre id="financial"></pre></section>
+<section><h2>Trách nhiệm và xung đột nguồn</h2><pre id="parties"></pre><pre id="conflicts"></pre></section>
+<section><h2>Evidence · agent sử dụng</h2><div id="evidence"></div></section>
+<section><h2>Timeline</h2><div id="timeline"></div></section>
+<section><label>Lý do đánh dấu <select id="reason"><option>MANUAL_REVIEW</option><option>CHECK_REFUND</option><option>SOURCE_CONFLICT</option></select></label> <button id="flag">Đánh dấu case</button><p id="status" role="status"></p></section>
+<script>
+let current=null,next=1;const pending=new Map();
+function send(method,params,notify=false){const m={jsonrpc:'2.0',method,params};if(!notify)m.id=next++;window.parent.postMessage(m,'*');return m.id}
+function show(data){current=data.case_id;document.getElementById('case').textContent=current;
+for(const [id,key] of [['assessment','assessment'],['financial','financial_resolution'],['parties','responsible_parties'],['conflicts','data_conflicts']])document.getElementById(id).textContent=JSON.stringify(data[key],null,2);
+for(const [id,rows] of [['evidence',data.evidence_refs],['timeline',data.timeline]]){const box=document.getElementById(id);box.replaceChildren();for(const row of rows){const p=document.createElement('pre');p.textContent=JSON.stringify(row);box.append(p)}}
+send('ui/notifications/size-changed',{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight},true)}
+window.addEventListener('message',event=>{if(event.source!==window.parent)return;const m=event.data;if(!m||m.jsonrpc!=='2.0')return;
+if(m.id===1&&m.result)send('ui/notifications/initialized',{},true);
+if(m.method==='ui/notifications/tool-result'&&m.params?.structuredContent)show(m.params.structuredContent);
+if(m.method==='ui/notifications/tool-input')document.getElementById('status').textContent='Đang mở '+(m.params.arguments?.case_id||'');
+if(pending.has(m.id)){document.getElementById('status').textContent=m.error||m.result?.isError?'Không thể đánh dấu':'Đã đánh dấu để kiểm tra';pending.delete(m.id)}});
+document.getElementById('flag').onclick=()=>{if(current)pending.set(send('tools/call',{name:'flag_case',arguments:{case_id:current,reason_code:document.getElementById('reason').value}}),true)};
+send('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'case-review',version:'1.0.0'},appCapabilities:{}});
+</script></html>
