@@ -1,4 +1,4 @@
-# Báo cáo Day 24 · Trịnh Hùng Thịnh · 2A202603907
+# Báo cáo Day 24 · Trịnh Hưng Thịnh · 2A202603907
 
 Fork: https://github.com/TrnhThnh/K5-L3B-Track3-Day24-TrinhHungThinh-2A202603907-MCP-A2A-AI-Gateway
 

@@ -1,4 +1,4 @@
-﻿# Architecture Record · Day 24 · Trịnh Hùng Thịnh
+# Architecture Record · Day 24 · Trịnh Hưng Thịnh
 
 ## 1. System overview
 
